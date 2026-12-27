@@ -23,6 +23,12 @@ All aliases are user defined or can be overridden by the user.
 pip install zkeymap
 ```
 
+The keymap-drawer generator (`zkeymap.generators.drawer`) needs an extra:
+
+```bash
+pip install "zkeymap[drawer]"
+```
+
 ### 2. Add a python file to your config directory, for example `mykeymap.py`
 
 ### 3. Write your keymap in zkeymap language, here is an example `splitkb.py`:

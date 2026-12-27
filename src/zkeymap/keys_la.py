@@ -70,7 +70,7 @@ alias / "đ"             / "RA(F)"
 alias / "ŋ"             / "RA(G)"
 alias / "ħ"             / "RA(H)"
 alias / "ˀ"             / "RA(J)"
-alias / "ĸ"             / "RA(k)"
+alias / "ĸ"             / "RA(K)"
 alias / "ł"             / "RA(L)"
 alias / ("`", "grv")    / "RA(NUHS)" / label("`")
 alias / "«"             / "RA(Z)"

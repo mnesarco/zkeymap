@@ -17,7 +17,7 @@ uv build                         # wheel and sdist into dist/
 uv run python -m zkeymap.demo.splitkb   # end-to-end demo, exercises every generator
 ```
 
-The demo writes `splitkb_*` files to the current directory (gitignored at the repo root). Without the `drawer` extra it exits at the keymap-drawer step, before writing the QMK file. The tests do not cover the generators, so compare the demo output before and after changing one.
+The demo writes `splitkb_*` files to the current directory (gitignored at the repo root). Without the `drawer` extra it exits at the keymap-drawer step, before writing the QMK file. The tests cover the devicetree generators only in part and the SVG ones barely, so compare the demo output before and after changing a generator.
 
 ## Architecture
 

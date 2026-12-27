@@ -30,7 +30,7 @@ light = """
     }
 
     .behavior-transparent .key-tap-text {
-        fill: c0c0c0;
+        fill: #c0c0c0;
         opacity: 0.3;
     }
 
@@ -88,7 +88,7 @@ dark = """
     .key-cap {
         stroke: #ffffff;
         stroke-width: 0.1;
-        fill: ##afc6e9;
+        fill: #afc6e9;
     }
 
     .behavior-muted .key-cap {
