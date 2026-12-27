@@ -42,7 +42,7 @@ if TYPE_CHECKING:
 # All units are in millimeters (mm)
 
 # Standard key size footprint
-OUTER_KEYCAP_SIZE = (19, 19)
+OUTER_KEYCAP_SIZE = (19.05, 19.05)
 
 # Keycap border margin
 KEYCAP_MARGIN = 0.7
