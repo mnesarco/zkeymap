@@ -195,22 +195,22 @@ COND_LAYERS = """
 def keymap(layout: Layout, filename: str | Path) -> None:
     """Generate keymap file."""
     filename = path_with_suffix(filename, "_keymap.dtsi")
+    # Render before opening, so that an invalid keymap does not truncate an existing file.
+    content = dedent(
+        KEYMAP.format(
+            file_tag=file_tag(filename),
+            layer_defs=layer_defs(),
+            macros=macros(),
+            morphs=morphs(),
+            combos=combos(),
+            dances=tap_dances(),
+            layers=render_layers(layout),
+            conditional_layers=conditional_layers(),
+        ),
+    )
     with filename.open("w") as out:
         out.write(file_header_comment())
-        out.write(
-            dedent(
-                KEYMAP.format(
-                    file_tag=file_tag(filename),
-                    layer_defs=layer_defs(),
-                    macros=macros(),
-                    morphs=morphs(),
-                    combos=combos(),
-                    dances=tap_dances(),
-                    layers=render_layers(layout),
-                    conditional_layers=conditional_layers(),
-                ),
-            ),
-        )
+        out.write(content)
 
 
 def layer_macro_id(layer: Layer) -> str:
@@ -418,7 +418,11 @@ def render_layers(layout: Layout) -> str:
     """Render all defined layers to devicetree."""
     all_layers = []
     for _name, layer in env.layers:
-        table = layout.apply(layer.behaviors)
+        try:
+            table = layout.apply(layer.behaviors or [])
+        except ValueError as e:
+            msg = f"Layer '{layer.name}': {e}"
+            raise ValueError(msg) from e
         table_str = table_output(
             table,
             render=lambda b, *_: bindings([b]),

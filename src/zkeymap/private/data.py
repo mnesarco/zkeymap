@@ -98,17 +98,25 @@ class LayerRegistry:
         Iterate over the layers in the registry with the given names.
 
         Yields the Layer objects which have a name in the given list of names.
+
+        :raises ValueError: If any of the layers is not defined.
         """
+        for name in names:
+            self.resolve(name)
         yield from (layer for layer in self._data.values() if layer.name in names)
 
-    def resolve(self, name: str) -> Layer | None:
+    def resolve(self, name: str) -> Layer:
         """
         Resolve a layer name to its corresponding Layer object.
 
         :param name: The name of the layer to resolve.
-        :return: The resolved Layer object or None if not found.
+        :return: The resolved Layer object.
+        :raises ValueError: If the layer is not defined.
         """
-        return self._data.get(name)
+        if name not in self._data:
+            msg = f"Layer '{name}' is not defined"
+            raise ValueError(msg)
+        return self._data[name]
 
     def add(self, name: str) -> Layer:
         """

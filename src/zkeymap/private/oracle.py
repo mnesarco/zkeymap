@@ -66,20 +66,6 @@ def resolve_modifiers(mods: list[str | Alias]) -> Modifiers:
     return mod
 
 
-def is_layer(name: str) -> bool:
-    """
-    Check if a name corresponds to an existing layer.
-
-    This function determines whether a given layer name exists within the
-    LayerRegistry. It returns True if the layer is found, otherwise it
-    returns False.
-
-    :param name: The name of the layer to check.
-    :return: True if the layer exists, False otherwise.
-    """
-    return layers.resolve(name) is not None
-
-
 # Global language state.
 # The following global objects are proxies of the actual registries.
 # All keymap parsing and generation logic refers to these proxy objects.

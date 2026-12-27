@@ -277,8 +277,8 @@ def meta_macro(
     :param tap_ms: Optional tap timeout in milliseconds.
     :return: A MetaMacro object.
     """
-    before = parse_keymap(before)
-    after = parse_keymap(after)
+    before = parse_keymap(before) if before else None
+    after = parse_keymap(after) if after else None
     return MetaMacro(before=before, after=after, wait_ms=wait_ms, tap_ms=tap_ms)
 
 

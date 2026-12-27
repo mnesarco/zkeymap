@@ -179,7 +179,12 @@ class Layout:
         :return: A two-dimensional list of lists, where each inner list represents
                  a row of the layout, and contains the elements of the given data
                  in the same order.
+        :raises ValueError: If the number of items and keys differ.
         """
+        data = list(data)
+        if len(data) != len(self.keys):
+            msg = f"layout '{self.name}' has {len(self.keys)} keys but {len(data)} were given"
+            raise ValueError(msg)
         item = iter(data)
         return [[next(item) for _k in row] for row in self.rows]
 

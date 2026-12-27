@@ -77,7 +77,7 @@ def svg(layout: Layout, filename: str | Path, config_file: str | Path | None = N
     combos = []
     for _, combo in env.combos:
         dsp = display(combo.bindings)
-        selected_layers = [ly.display or ly.name for ly in env.layers.resolve_iter(combo.layers)]
+        selected_layers = [ly.display or ly.name for ly in env.layers.resolve_iter(combo.layers or [])]
         combos.append(
             ComboSpec(
                 key_positions=combo.key_positions,

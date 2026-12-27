@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 
 from zkeymap import keys  # noqa: F401
-from zkeymap.api import env
+from zkeymap.api import ParseError, env
 from zkeymap.generators import zmk
 from zkeymap.generators.svg.private import display
-from zkeymap.generators.zmk.private import bindings, combos
-from zkeymap.lang import HWKey, Layout, Row, alias, combo, layer, mod
+from zkeymap.generators.zmk.private import bindings, combos, conditional_layers
+from zkeymap.lang import HWKey, Layout, Row, alias, combo, if_layers, layer, meta_macro, mod
 from zkeymap.private.data import BasicRegistry, LayerRegistry
 from zkeymap.private.keymap import parse_keymap
 
@@ -89,3 +89,53 @@ def test_combo_slow_release(value: bool | None, expected: bool) -> None:  # noqa
     """slow-release is written only when requested."""
     combo("a", key_positions=[0], slow_release=value)
     assert ("slow-release;" in combos()) is expected
+
+
+@pytest.mark.parametrize("source", ["[a b]", "[⇧ a b]", "{a}", "{⇧ / a b}", "(nav a b)"])
+def test_invalid_keys(source: str) -> None:
+    """Anything but modifiers and one key is rejected."""
+    with pytest.raises(ParseError, match="single key"):
+        parse_keymap(source)
+
+
+def test_undefined_layers() -> None:
+    """Unknown layer names are reported wherever they are used."""
+    layer / "nav" / "a"
+    with pytest.raises(ValueError, match="'nope' is not defined"):
+        compiled("(nope)")
+    combo("a", key_positions=[0], layers=["nav", "nope"])
+    with pytest.raises(ValueError, match="'nope' is not defined"):
+        combos()
+    layer / "cond" / if_layers("nav", "nope") / "a"
+    with pytest.raises(ValueError, match="'nope' is not defined"):
+        conditional_layers()
+
+
+@pytest.mark.parametrize("source", ["a", "a b c", None])
+def test_wrong_number_of_keys(source: str | None, tmp_path: Path) -> None:
+    """A layer must match the layout, and the previous file survives the error."""
+    declared = layer / "bad"
+    if source:
+        declared / source
+    target = tmp_path / "t_keymap.dtsi"
+    target.write_text("previous")
+    with pytest.raises(ValueError, match="Layer 'bad': .* has 2 keys"):
+        zmk.keymap(Layout() / Row(HWKey(), HWKey(x=1)), target)
+    assert target.read_text() == "previous"
+
+
+def test_meta_macro_without_before_after() -> None:
+    """Both wrappers are optional."""
+    macro = meta_macro(before=None, after=None)("a", name="plain")
+    assert bindings(macro.bindings) == "&kp A"
+
+
+def test_drawer_combo_without_layers(tmp_path: Path) -> None:
+    """A combo that applies to all layers can be drawn."""
+    pytest.importorskip("keymap_drawer")
+    from zkeymap.generators import drawer
+
+    layer / "def" / "a b"
+    combo("c", key_positions=[0, 1])
+    drawer.svg(Layout() / Row(HWKey(), HWKey(x=1)), tmp_path / "t")
+    assert (tmp_path / "t_drawer.svg").exists()

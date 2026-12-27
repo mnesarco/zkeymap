@@ -16,6 +16,7 @@ from .behavior import (
     MutedBx,
     TransparentBx,
 )
+from .errors import ParseError
 from .oracle import aliases, is_modifier, resolve_modifiers
 from .parser import Expr, HoldTap, KeymapParser, Kp, LayerAction, LayerTap, Muted, Raw, Trans
 
@@ -33,9 +34,9 @@ def resolve_kp(kp: Kp) -> KeyPressBx:
     The function first resolves all aliases for the words in the keypress
     expression. It distinguishes between modifiers and keys, using the
     resolved modifiers to construct a KeyPressBx object. The sticky attribute
-    is preserved from the input keypress expression. In cases where no valid
-    key or modifier combination is found, a Raw object is returned containing
-    the unresolved words.
+    is preserved from the input keypress expression.
+
+    :raises ParseError: If the words are not optional modifiers followed by one key.
     """
     names = aliases.resolve_all(kp.words)
     mods = list(takewhile(is_modifier, names))
@@ -50,7 +51,9 @@ def resolve_kp(kp: Kp) -> KeyPressBx:
         case (_, 1):
             return KeyPressBx(keys[0], resolve_modifiers(mods), kp.sticky)
         case _:
-            return Raw(" ".join(w for w in kp.words if w is not None))
+            words = " ".join(w for w in kp.words if w is not None)
+            msg = f"Expected modifiers and a single key but got '{words}'. Use <...> for raw code."
+            raise ParseError(msg)
 
 
 def resolve_ht(ht: HoldTap) -> ModTapBx:
