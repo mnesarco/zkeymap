@@ -47,7 +47,7 @@ ignore = [
 
 [dependency-groups]
 dev = [
-    "ipykernel>=6.29.5",
+    "ipykernel>=6.29.5; python_version >= '3.11'",  # tornado>=6.6 (security fixes) needs 3.11
     "pip>=25.0.1",
     "pytest>=8.3.5",
     "typing-extensions>=4.12.2",
