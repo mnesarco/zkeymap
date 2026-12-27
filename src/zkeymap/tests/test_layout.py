@@ -71,3 +71,14 @@ def test_mirror() -> None:
     for i, key in enumerate(reversed(layout.rows[0][:3])):
         mirrored_key = layout.rows[0][3 + i]
         assert mirrored_key.x == -(key.x + key.w) + pos
+
+
+def test_ortho_5x15() -> None:
+    """
+    Test that the 5x15 layout is a full grid with matching matrix positions.
+    """
+    from zkeymap.layouts.ortho_5x15 import layout
+
+    grid = [(row, col) for row in range(5) for col in range(15)]
+    assert [(key.y, key.x) for key in layout.keys] == grid
+    assert [key.matrix for key in layout.keys] == grid
