@@ -1,7 +1,7 @@
 # Copyright (c) 2025 Frank David Martínez Muñoz <mnesarco>
 # SPDX-License-Identifier: MIT
 
-# ruff: noqa: S101, PLR2004
+# ruff: noqa: S101
 
 """
 ZKeymap: Generator tests.
@@ -132,7 +132,7 @@ def test_wrong_number_of_keys(source: str | None, tmp_path: Path) -> None:
         declared / source
     target = tmp_path / "t_keymap.dtsi"
     target.write_text("previous")
-    with pytest.raises(ValueError, match="Layer 'bad': .* has 2 keys"):
+    with pytest.raises(ValueError, match=r"Layer 'bad': .* has 2 keys"):
         zmk.keymap(Layout() / Row(HWKey(), HWKey(x=1)), target)
     assert target.read_text() == "previous"
 
@@ -146,7 +146,7 @@ def test_meta_macro_without_before_after() -> None:
 def test_drawer_combo_without_layers(tmp_path: Path) -> None:
     """A combo that applies to all layers can be drawn."""
     pytest.importorskip("keymap_drawer")
-    from zkeymap.generators import drawer
+    from zkeymap.generators import drawer  # noqa: PLC0415
 
     layer / "def" / "a b"
     combo("c", key_positions=[0, 1])
