@@ -293,7 +293,7 @@ def combos() -> str:
     items = []
     for name, combo in combos:
         timeout = "" if combo.timeout_ms is None else f"timeout-ms = <{combo.timeout_ms}>;"
-        slow_release = "" if combo.slow_release is None else "slow-release;"
+        slow_release = "slow-release;" if combo.slow_release else ""
         require_prior_idle = ""
         if combo.require_prior_idle_ms is not None:
             require_prior_idle = f"require-prior-idle-ms = <{combo.require_prior_idle_ms}>;"
@@ -367,7 +367,8 @@ def bindings(behaviors: list[Behavior]) -> str:  # noqa: C901, PLR0912
                 data.append(f"&ht {resolve(b.hold.value)} {resolve(b.tap.value)}")
             case LayerTapBx():
                 layer = layer_macro_id(env.layers.resolve(b.layer))
-                data.append(f"&lt {layer} {resolve(b.tap.value)}")
+                tap = mod_fn(b.tap.mods, resolve(b.tap.value), "")
+                data.append(f"&lt {layer} {tap}")
             case LayerActionBx():
                 layer = layer_macro_id(env.layers.resolve(b.layer))
                 if b.toggle:

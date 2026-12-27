@@ -43,7 +43,7 @@ class AliasBuilder:
         return self
 
     def __add__(self, value: Modifiers) -> AliasBuilder:
-        self.alias.modifiers += value
+        self.alias.modifiers = (self.alias.modifiers or Modifiers()) + value
         return self
 
 
@@ -116,7 +116,7 @@ def combo(  # noqa: PLR0913
     layers: list[str] | None = None,
     timeout_ms: int | None = None,
     require_prior_idle_ms: int | None = None,
-    slow_release: int | None = None,
+    slow_release: bool | None = None,
 ) -> Combo:
     """
     Declare a combo.

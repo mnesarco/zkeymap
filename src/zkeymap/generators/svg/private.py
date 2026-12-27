@@ -196,6 +196,7 @@ def display(behavior: Behavior) -> Display:  # noqa: PLR0911
             return Display(
                 tap=dtap.tap,
                 hold=layer.display or layer.name,
+                mods=dtap.mods,
                 behavior="lt",
             )
         case LayerActionBx():

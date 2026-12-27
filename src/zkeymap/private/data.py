@@ -116,12 +116,14 @@ class LayerRegistry:
 
         This method creates a Layer object with the given name and assigns it a unique
         number based on the current size of the registry. The new Layer is then stored
-        in the registry and returned.
+        in the registry and returned. Adding an existing name replaces that layer and
+        keeps its number.
 
         :param name: The name of the layer to be added.
         :return: The created Layer object.
         """
-        layer = Layer(name=name, num=len(self._data))
+        previous = self._data.get(name)
+        layer = Layer(name=name, num=previous.num if previous else len(self._data))
         self._data[name] = layer
         return layer
 
