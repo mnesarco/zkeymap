@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from itertools import chain, count
 from typing import TypeAlias, TypeVar
 
@@ -99,9 +99,14 @@ class Repeat:
         for _iter in range(self.n):
             new = []
             for k in prev:
-                nk = HWKey(
+                nk = replace(
+                    k,
                     x=k.x + x_offset,
                     y=k.y + y_offset,
+                    rx=(k.rx or 0) + x_offset if k.r else k.rx,
+                    ry=(k.ry or 0) + y_offset if k.r else k.ry,
+                    matrix=None,
+                    gpio=None,
                 )
                 if k.matrix:
                     r, c = k.matrix

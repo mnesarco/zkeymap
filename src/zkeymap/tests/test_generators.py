@@ -15,9 +15,22 @@ import pytest
 from zkeymap import keys  # noqa: F401
 from zkeymap.api import ParseError, env
 from zkeymap.generators import zmk
+from zkeymap.generators.qmk.private import key_to_qmk
 from zkeymap.generators.svg.private import display
 from zkeymap.generators.zmk.private import bindings, combos, conditional_layers
-from zkeymap.lang import HWKey, Layout, Row, alias, combo, if_layers, layer, meta_macro, mod
+from zkeymap.lang import (
+    HWKey,
+    Layout,
+    Mirror,
+    Repeat,
+    Row,
+    alias,
+    combo,
+    if_layers,
+    layer,
+    meta_macro,
+    mod,
+)
 from zkeymap.private.data import BasicRegistry, LayerRegistry
 from zkeymap.private.keymap import parse_keymap
 
@@ -139,3 +152,43 @@ def test_drawer_combo_without_layers(tmp_path: Path) -> None:
     combo("c", key_positions=[0, 1])
     drawer.svg(Layout() / Row(HWKey(), HWKey(x=1)), tmp_path / "t")
     assert (tmp_path / "t_drawer.svg").exists()
+
+
+def test_transform_size_from_matrix(tmp_path: Path) -> None:
+    """Rows and columns come from the matrix, not from the drawn rows."""
+    row = Row(HWKey(matrix=(0, 0)), HWKey(x=1, matrix=(0, 1)), Mirror(x=6, row_offset=4))
+    zmk.default_transform(Layout() / row, tmp_path / "t")
+    text = (tmp_path / "t_transform.dtsi").read_text()
+    assert "rows = <5>;" in text
+    assert "columns = <2>;" in text
+
+
+def test_transform_size_without_matrix(tmp_path: Path) -> None:
+    """The drawn size is used when keys have no matrix position."""
+    zmk.default_transform(Layout() / Row(HWKey(), HWKey(x=1)), tmp_path / "t")
+    text = (tmp_path / "t_transform.dtsi").read_text()
+    assert "rows = <1>;" in text
+    assert "columns = <2>;" in text
+
+
+def test_physical_layout_uses_integers(tmp_path: Path) -> None:
+    """Devicetree cells are integers."""
+    zmk.physical_layout(Layout() / Row(HWKey(x=-0.25, y=0.75, r=-10.5)), tmp_path / "t")
+    cells = (tmp_path / "t_layout.dtsi").read_text().split("key_physical_attrs")[1].split(">")[0]
+    assert cells.split() == ["100", "100", "(-25)", "75", "(-1050)", "0", "0"]
+
+
+def test_repeat_keeps_size_and_rotation() -> None:
+    """Repeated keys keep their shape, and rotate around their own center."""
+    key = HWKey(x=1, w=2, h=1.5, r=10, rx=1, ry=0, matrix=(0, 0), gpio=3)
+    copy = (Layout() / (Row(key), Repeat(n=1))).keys[1]
+    assert (copy.x, copy.y, copy.w, copy.h) == (1, 1, 2, 1.5)
+    assert (copy.r, copy.rx, copy.ry) == (10, 1, 1)
+    assert copy.matrix == (1, 0)
+    assert copy.gpio is None
+
+
+def test_qmk_gpio_zero() -> None:
+    """GPIO 0 is a valid pin."""
+    assert key_to_qmk(HWKey(gpio=0))["gpio"] == 0
+    assert "gpio" not in key_to_qmk(HWKey())

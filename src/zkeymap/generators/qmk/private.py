@@ -33,7 +33,7 @@ def key_to_qmk(key: HWKey) -> dict[str, Any]:
     d = {k: (v or 0) for (k, v) in asdict(key).items() if k not in {"matrix", "gpio"}}
     if key.matrix:
         d["matrix"] = key.matrix
-    if key.gpio:
+    if key.gpio is not None:
         d["gpio"] = key.gpio
     return d
 

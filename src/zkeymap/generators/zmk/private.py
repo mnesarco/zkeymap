@@ -452,9 +452,9 @@ def to_centi_units(d: dict) -> dict:
                 d[k] = 0
             case int() | float():
                 if v >= 0:
-                    d[k] = round(v * 100, 0)
+                    d[k] = round(v * 100)
                 else:
-                    d[k] = f"({round(v * 100, 0)})"
+                    d[k] = f"({round(v * 100)})"
             case _:
                 pass
     return d
@@ -498,6 +498,11 @@ def default_transform(
     with filename.open("w") as out:
         out.write(file_header_comment())
         table = table_output(layout.rows, render=rc, indent=12)
+        rows, cols = table.rows, table.columns
+        matrix = [k.matrix for k in layout.keys]
+        if matrix and all(matrix):
+            rows = max(r for r, _ in matrix) + 1
+            cols = max(c for _, c in matrix) + 1
         out.write(
             dedent(
                 DEFAULT_TRANSFORM.format(
@@ -505,8 +510,8 @@ def default_transform(
                     label= name or f"{layout.name}_transform",
                     node= name or f"{layout.name}_transform",
                     description=layout.display,
-                    cols=table.columns,
-                    rows=table.rows,
+                    cols=cols,
+                    rows=rows,
                     map=table.content,
                 ),
             ),
