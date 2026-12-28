@@ -7,6 +7,7 @@
 ZKeymap: Generator tests.
 """
 
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from zkeymap import keys  # noqa: F401
 from zkeymap.api import ParseError, env
 from zkeymap.generators import zmk
 from zkeymap.generators.qmk.private import key_to_qmk
-from zkeymap.generators.svg.private import display
+from zkeymap.generators.svg.private import KeyCap, Options, display
 from zkeymap.generators.zmk.private import bindings, combos, conditional_layers
 from zkeymap.lang import (
     HWKey,
@@ -152,6 +153,22 @@ def test_drawer_combo_without_layers(tmp_path: Path) -> None:
     combo("c", key_positions=[0, 1])
     drawer.svg(Layout() / Row(HWKey(), HWKey(x=1)), tmp_path / "t")
     assert (tmp_path / "t_drawer.svg").exists()
+
+
+@pytest.mark.parametrize("pocket", [True, False])
+def test_switch_hole_is_centered(pocket: bool) -> None:  # noqa: FBT001
+    """The hole and its clearance share the center of the key."""
+    layer / "def" / "a"
+    ly = env.layers.resolve("def")
+    key = (Layout() / Row(HWKey(w=1.5))).keys[0]
+    cap = KeyCap(ly, ly.behaviors[0], key, Options(cherry_pocket=pocket, switch_clearance=True))
+    svg = cap.switch_hole()
+    rects = re.findall(r'\sx="(.+?)"\s+y="(.+?)"\s+width="(.+?)"\s+height="(.+?)"', svg)
+    centers = [(float(x) + float(w) / 2, float(y) + float(h) / 2) for x, y, w, h in rects]
+    if pocket:
+        x, y = re.search(r"translate\((.+?), (.+?)\)", svg).groups()
+        centers.append((float(x) + 7, float(y) + 7))  # the pocket path has a 14 mm body
+    assert centers == [pytest.approx((cap.w / 2, cap.h / 2))] * 2
 
 
 def test_transform_size_from_matrix(tmp_path: Path) -> None:

@@ -307,12 +307,14 @@ class Options:
     outer: render outer outlines.
     cap: render Keycap.
     cherry_pocket: Render switch pockets using standard cherry shape.
+    switch_clearance: Render a rect around the socket 1mm outer.
     """
 
     switch: bool = False
     outer: bool = False
     cap: bool = True
     cherry_pocket: bool = False
+    switch_clearance: bool = False
 
 
 @dataclass
@@ -367,21 +369,35 @@ class KeyCap:
         w, h = 14, 14
         x, y = (self.w - w) / 2.0, (self.h - h) / 2.0
         keyid = f"key-switch-{self.layer.num}-{self.key.pos}"
+        code = ""
+        if self.options.switch_clearance:
+            code = f"""
+            <rect
+                id="key-clearance-{self.layer.num}-{self.key.pos}"
+                x="{x-1}"
+                y="{y-1}"
+                width="{w+2}"
+                height="{h+2}"
+                rx="0.5"
+                ry="0.5"
+                class="key-switch key-clearance"/>"""
         if self.options.cherry_pocket:
-            return CHERRY_SWITCH_POCKET.format(
+            return code + CHERRY_SWITCH_POCKET.format(
                 x=x,
                 y=y,
                 id=keyid,
             )
+        # The plain hole is 0.1 mm larger than the nominal 14 mm, for a looser fit.
         return f"""
+            {code}
             <rect
                 id="{keyid}"
-                x="{x}"
-                y="{y}"
-                width="{w}"
-                height="{h}"
-                rx="0.5"
-                ry="0.5"
+                x="{x-0.05}"
+                y="{y-0.05}"
+                width="{w+0.1}"
+                height="{h+0.1}"
+                rx="0.0"
+                ry="0.0"
                 class="key-switch"/>"""
 
     def keycap_size(self) -> tuple[float, float]:

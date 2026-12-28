@@ -40,6 +40,10 @@ light = """
         fill: none;
     }
 
+    .key-clearance {
+        stroke: #ff0000;
+    }
+
     .key-outer {
         stroke: #dedede;
         stroke-width: 0.1;
@@ -105,6 +109,10 @@ dark = """
         stroke: #ffffff;
         stroke-width: 0.1;
         fill: none;
+    }
+
+    .key-clearance {
+        stroke: #ff0000;
     }
 
     .key-outer {
